@@ -39,11 +39,9 @@ function sample(image: ColorGrid, width: number, height: number, classic: boolea
   // doesn't divide evenly. It can't work when the image is smaller than the grid.
   const wholePixels = classic && image.width >= width && image.height >= height;
   const edges = (pixels: number, cells: number) => {
-    const step = wholePixels ? Math.floor(pixels / cells) : pixels / cells;
-    return (cell: number) => {
-      const from = Math.min(pixels - 1, Math.floor(cell * step));
-      return [from, Math.max(from + 1, Math.floor((cell + 1) * step))];
-    };
+    // Multiplying before dividing keeps this exact, so the last cell always reaches the edge.
+    const start = (cell: number) => (wholePixels ? cell * Math.floor(pixels / cells) : Math.floor((cell * pixels) / cells));
+    return (cell: number) => [start(cell), Math.max(start(cell) + 1, start(cell + 1))];
   };
   const columns = edges(image.width, width);
   const rows = edges(image.height, height);

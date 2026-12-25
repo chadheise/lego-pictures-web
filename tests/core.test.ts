@@ -144,6 +144,13 @@ describe('pipeline', () => {
     expect(grid.rows.flat().every((b) => b.color === 0xff0000)).toBe(true);
   });
 
+  it('uses the last column when the size divides unevenly in floating point', () => {
+    // 61 / 7 * 7 is slightly under 61.
+    const image: ColorGrid = { width: 61, height: 61, data: new Int32Array(61 * 61).map((_, i) => (i % 61 === 60 ? 0xffffff : 0)) };
+    const last = (width: number) => buildBricks(image, { ...base, palette: custom(['Black', 0], ['Dark', 0x101010]), width, merger: 'average' }).rows[0].at(-1)!.color;
+    expect(last(7)).toBe(0x101010);
+  });
+
   it('greyscale removes color', () => {
     const red: ColorGrid = { width: 40, height: 40, data: new Int32Array(1600).fill(0xff0000) };
     expect(buildBricks(red, { ...base, greyscale: true }).rows[0][0].color).toBe(0);
