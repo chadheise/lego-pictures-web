@@ -34,13 +34,10 @@ function cropToAspect(image: ColorGrid, aspect: number): ColorGrid {
 }
 
 /** Shrinks the image to one color per brick unit. */
-function sample(image: ColorGrid, width: number, height: number, classic: boolean, merge: (colors: Rgb[]) => Rgb): ColorGrid {
-  // Classic cells are whole pixels, which drops a strip at the right and bottom when the image
-  // doesn't divide evenly. It can't work when the image is smaller than the grid.
-  const wholePixels = classic && image.width >= width && image.height >= height;
+function sample(image: ColorGrid, width: number, height: number, merge: (colors: Rgb[]) => Rgb): ColorGrid {
   const edges = (pixels: number, cells: number) => {
     // Multiplying before dividing keeps this exact, so the last cell always reaches the edge.
-    const start = (cell: number) => (wholePixels ? cell * Math.floor(pixels / cells) : Math.floor((cell * pixels) / cells));
+    const start = (cell: number) => Math.floor((cell * pixels) / cells);
     return (cell: number) => [start(cell), Math.max(start(cell) + 1, start(cell + 1))];
   };
   const columns = edges(image.width, width);
@@ -54,7 +51,7 @@ function sample(image: ColorGrid, width: number, height: number, classic: boolea
       for (let py = top; py < bottom; py++) {
         for (let px = left; px < right; px++) colors.push(image.data[py * image.width + px]);
       }
-      data[y * width + x] = merge(classic ? [...new Set(colors)] : colors);
+      data[y * width + x] = merge(colors);
     }
   }
   return { width, height, data };
@@ -79,7 +76,7 @@ export function buildBricks(source: ColorGrid, settings: Settings): BrickGrid {
   if (settings.preColorTransform) image = mapColors(image, paletteMatcher(palette, measure));
 
   const { merge } = MERGERS[settings.merger];
-  const cells = sample(image, width, height, settings.classicSampling, (colors) => merge(colors, measure));
+  const cells = sample(image, width, height, (colors) => merge(colors, measure));
   const matching = settings.recenter ? recentered(measure, palette, cells.data) : measure;
   const matched = mapColors(cells, paletteMatcher(palette, matching));
 

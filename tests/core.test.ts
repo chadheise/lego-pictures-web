@@ -139,8 +139,8 @@ describe('pipeline', () => {
     expect(reds('stretch')).toBe(true);
   });
 
-  it.each([true, false])('handles images smaller than the grid (classic sampling: %s)', (classicSampling) => {
-    const grid = buildBricks({ width: 1, height: 1, data: new Int32Array([0xff0000]) }, { ...base, classicSampling });
+  it('handles images smaller than the grid', () => {
+    const grid = buildBricks({ width: 1, height: 1, data: new Int32Array([0xff0000]) }, base);
     expect(grid.rows.flat().every((b) => b.color === 0xff0000)).toBe(true);
   });
 

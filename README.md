@@ -56,15 +56,14 @@ npm run build    # type-check and build to dist/
 `.github/workflows/deploy.yml` tests and builds every push, and publishes `main` to GitHub Pages. The
 repository's **Settings → Pages → Source** must be set to **GitHub Actions**.
 
-### Differences from the Java app
+### Matching the Java app
 
-`tests/golden.test.ts` checks the output against the Java algorithms, brick for brick. Turn on
-**Sample like the original app** to get that exact behavior. By default:
+`tests/golden.test.ts` checks the output against the Java app's, brick for brick. The one known
+difference is when two palette colors are equally close: here the first in the palette wins, while
+Java's choice depends on hash order.
 
-- Every pixel counts when blending, and the whole photo is used. The Java app counts each distinct
-  color once per brick, and trims the right and bottom edges when the photo doesn't divide evenly.
-- When two palette colors are equally close, the first in the palette wins. Java's choice depends on
-  hash order.
+Changes to the algorithms should be made in both projects. To update the expected output, run the Java
+classes on `tests/fixtures/shrine-small.png`.
 
 The "LEGO bricks" palette uses approximate community color values, and "LEGO (original app)" has
 descriptive names because its source file has none. Check both against real pieces before buying.

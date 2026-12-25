@@ -54,7 +54,7 @@ const cases: Record<string, Partial<Settings>> = {
 
 describe('matches the Java app brick for brick', () => {
   it.each(Object.entries(cases))('%s', (name, overrides) => {
-    const { rows } = buildBricks(image, { ...DEFAULT_SETTINGS, classicSampling: true, ...overrides });
+    const { rows } = buildBricks(image, { ...DEFAULT_SETTINGS, ...overrides });
     expect(rows.map((row) => row.map((b) => `${b.color.toString(16).padStart(6, '0')}:${b.width}`).join(' '))).toEqual(golden[name]);
   });
 });
