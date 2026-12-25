@@ -22,16 +22,12 @@ const hypot = (x: number, y: number, z: number) => Math.sqrt(x * x + y * y + z *
 
 const euclidean: Measure = (c, p) => hypot(red(c) - red(p), green(c) - green(p), blue(c) - blue(p));
 
-/**
- * The Java app's default. TODO: like the Java version, this weights by the image color's red only,
- * where the formula uses the mean of both colors. Fix the two together; see
- * docs/future-enhancements.md.
- */
+/** Weights channels by how sensitive eyes are to them, depending on how red the colors are. */
 const redMean: Measure = (c, p) => {
   const dr = red(c) - red(p);
   const dg = green(c) - green(p);
   const db = blue(c) - blue(p);
-  const mean = red(c);
+  const mean = (red(c) + red(p)) / 2;
   return Math.sqrt((2 + mean / 256) * dr * dr + 4 * dg * dg + (2 + (255 - mean) / 256) * db * db);
 };
 

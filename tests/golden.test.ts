@@ -46,6 +46,8 @@ const cases: Record<string, Partial<Settings>> = {
   labEuclidean: { ...lego, measure: 'labEuclidean' },
   labTaxiCab: { ...lego, measure: 'labTaxiCab' },
   ciede2000: { ...lego, measure: 'ciede2000' },
+  recentered: { ...lego, recenter: true },
+  'recentered-exploding': { ...lego, recenter: true, measure: 'exploding' },
   splitter1: { ...shrine, width: 75, splitter: 'runningBond' },
   simpleSplitter: { ...shrine, width: 75, splitter: 'simple' },
 };
