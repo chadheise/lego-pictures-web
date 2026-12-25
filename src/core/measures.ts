@@ -166,7 +166,7 @@ export const measureInfo = (id: MeasureId): MeasureInfo => MEASURES[id];
  */
 export function recentered(measure: Measure, palette: Rgb[], image: ArrayLike<Rgb>): Measure {
   const candidates = [...new Set(Array.from(image))];
-  const proxies = new Map(palette.map((p) => [p, candidates.length ? nearest(p, candidates, measure) : p]));
+  const proxies = new Map(palette.map((p) => [p, candidates.length ? nearest(p, candidates, (palette, image) => measure(image, palette)) : p]));
   return (c, p) => measure(c, proxies.get(p)!);
 }
 
