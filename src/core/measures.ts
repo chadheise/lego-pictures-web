@@ -22,16 +22,12 @@ const hypot = (x: number, y: number, z: number) => Math.sqrt(x * x + y * y + z *
 
 const euclidean: Measure = (c, p) => hypot(red(c) - red(p), green(c) - green(p), blue(c) - blue(p));
 
-/**
- * The Java app's default. TODO: like the Java version, this weights by the image color's red only,
- * where the formula uses the mean of both colors. Fix the two together; see
- * docs/future-enhancements.md.
- */
+/** Weights channels by how sensitive eyes are to them, depending on how red the colors are. */
 const redMean: Measure = (c, p) => {
   const dr = red(c) - red(p);
   const dg = green(c) - green(p);
   const db = blue(c) - blue(p);
-  const mean = red(c);
+  const mean = (red(c) + red(p)) / 2;
   return Math.sqrt((2 + mean / 256) * dr * dr + 4 * dg * dg + (2 + (255 - mean) / 256) * db * db);
 };
 
@@ -79,24 +75,13 @@ export function ciede2000(x: Lab, y: Lab): number {
   return Math.sqrt((dL / SL) ** 2 + (dC / SC) ** 2 + (dH / SH) ** 2 + RT * (dC / SC) * (dH / SH));
 }
 
+/** Like redmean, but with fixed weights that switch over halfway up the red scale. */
 const weighted: Measure = (c, p) => {
-  const r = red(c) - red(p);
-  const g = green(c) - green(p);
-  const b = blue(c) - blue(p);
-  let rw = 1;
-  let gw = 1;
-  let bw = 1;
-  if (r > g && r > b) {
-    if (g > b) gw = 50;
-    else bw = 50;
-  } else if (g > r && g > b) {
-    if (r > b) rw = 50;
-    else bw = 50;
-  } else if (b > r && b > g) {
-    if (r > g) rw = 50;
-    else gw = 50;
-  }
-  return Math.sqrt(rw * r * r + gw * g * g + bw * b * b);
+  const dr = red(c) - red(p);
+  const dg = green(c) - green(p);
+  const db = blue(c) - blue(p);
+  const dark = red(c) + red(p) < 256;
+  return Math.sqrt((dark ? 2 : 3) * dr * dr + 4 * dg * dg + (dark ? 3 : 2) * db * db);
 };
 
 const boost = (value: number, factor: number) => Math.trunc((255 - value) * factor + value);
@@ -117,8 +102,8 @@ const explodeDominant = ({ boostRed, boostGreen, boostBlue, threshold: t }: Meas
   const isGreen = g > r + t && g > b + t;
   const isBlue = b > r + t && b > g + t;
   const single = isRed || isGreen || isBlue;
-  const isYellow = !single && r > b + t && Math.abs(r - g) < t;
-  const isAqua = !single && !isYellow && g > r + t && Math.abs(g - b) < t;
+  const isYellow = !single && r > b + t && Math.abs(r - g) <= t;
+  const isAqua = !single && !isYellow && g > r + t && Math.abs(g - b) <= t;
   return hypot(
     (isRed || isYellow ? boost(r, boostRed) : r) - red(p),
     (isGreen || isYellow || isAqua ? boost(g, boostGreen) : g) - green(p),
@@ -136,8 +121,8 @@ const dominantChannel: Measure = (c, p) => {
   const r = red(c);
   const g = green(c);
   const b = blue(c);
-  if (r > g && r > b) return Math.abs(red(p) - r);
-  if (g > r && g > b) return Math.abs(green(p) - g);
+  if (r >= g && r >= b) return Math.abs(red(p) - r);
+  if (g >= b) return Math.abs(green(p) - g);
   return Math.abs(blue(p) - b);
 };
 
@@ -145,10 +130,9 @@ const topTwoChannels: Measure = (c, p) => {
   const r = red(c);
   const g = green(c);
   const b = blue(c);
-  if (r < g && r < b) return Math.hypot(g - green(p), b - blue(p));
-  if (g < r && g < b) return Math.hypot(r - red(p), b - blue(p));
-  if (b < r && b < g) return Math.hypot(r - red(p), g - green(p));
-  return Math.SQRT2;
+  if (r <= g && r <= b) return Math.hypot(g - green(p), b - blue(p));
+  if (g <= b) return Math.hypot(r - red(p), b - blue(p));
+  return Math.hypot(r - red(p), g - green(p));
 };
 
 const squared: Measure = (c, p) =>
@@ -163,7 +147,7 @@ export const MEASURES = {
   labEuclidean: { label: 'Lab distance', hint: 'Straight-line distance in a perceptual color space.', group: 'Perceptual', create: () => labMeasure((x, y) => hypot(x.L - y.L, x.a - y.a, x.b - y.b)) },
   labTaxiCab: { label: 'Lab, lightness first', hint: 'Like Lab distance, but punishes brightness errors more.', group: 'Perceptual', create: () => labMeasure((x, y) => Math.hypot(x.a - y.a, x.b - y.b) + Math.abs(x.L - y.L)) },
   euclidean: { label: 'RGB distance', hint: 'Plain straight-line distance between RGB values.', group: 'Perceptual', create: () => euclidean },
-  weighted: { label: 'Weighted RGB', hint: 'Penalizes whichever channel is off by a middling amount.', group: 'Experimental', create: () => weighted },
+  weighted: { label: 'Weighted RGB', hint: 'RGB distance adjusted for how sensitive eyes are to each channel.', group: 'Perceptual', create: () => weighted },
   squared: { label: 'Squared RGB', hint: 'Compares squared channels, so bright areas matter more.', group: 'Experimental', create: () => squared },
   exploding: { label: 'Boosted channels', hint: 'Brightens each channel before matching. Good for dull photos.', group: 'Experimental', params: BOOSTS, create: explodeAll },
   explodingDominant: { label: 'Boosted dominant hue', hint: 'Brightens only the channels that dominate a color.', group: 'Experimental', params: [...BOOSTS, 'threshold'], create: explodeDominant },
@@ -182,7 +166,7 @@ export const measureInfo = (id: MeasureId): MeasureInfo => MEASURES[id];
  */
 export function recentered(measure: Measure, palette: Rgb[], image: ArrayLike<Rgb>): Measure {
   const candidates = [...new Set(Array.from(image))];
-  const proxies = new Map(palette.map((p) => [p, candidates.length ? nearest(p, candidates, measure) : p]));
+  const proxies = new Map(palette.map((p) => [p, candidates.length ? nearest(p, candidates, (palette, image) => measure(image, palette)) : p]));
   return (c, p) => measure(c, proxies.get(p)!);
 }
 

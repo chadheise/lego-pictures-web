@@ -55,9 +55,12 @@ class Engine {
 }
 
 let engine: Engine | undefined;
+let nextBuiltId = 1;
 
 /** A finished conversion, together with exactly what it was made from. */
 export interface Built {
+  /** Different for every conversion. */
+  id: number;
   image: SourceImage;
   settings: Settings;
   grid: BrickGrid;
@@ -84,7 +87,7 @@ export function useBricks(image: SourceImage | null, settings: Settings | null) 
         const job = wanted.current;
         try {
           const grid = await (engine ??= new Engine()).build(job.image, job.settings);
-          setBuilt({ ...job, grid });
+          setBuilt({ ...job, grid, id: nextBuiltId++ });
           setError(null);
         } catch (e) {
           setError((e as Error).message);

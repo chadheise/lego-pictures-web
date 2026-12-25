@@ -33,8 +33,6 @@ export interface Settings {
   recenter: boolean;
   merger: MergerId;
   preColorTransform: boolean;
-  /** Reproduce the Java app's sampling: whole-pixel cells, and each distinct color counted once. */
-  classicSampling: boolean;
   brightness: number;
   contrast: number;
   saturation: number;
@@ -55,7 +53,6 @@ export const DEFAULT_SETTINGS: Settings = {
   recenter: false,
   merger: 'squaredAverage',
   preColorTransform: false,
-  classicSampling: false,
   brightness: 0,
   contrast: 0,
   saturation: 0,
@@ -112,7 +109,6 @@ export function restoreSettings(raw: unknown): Settings {
     recenter: flag(raw.recenter, d.recenter),
     merger: oneOf(raw.merger, MERGERS, d.merger),
     preColorTransform: flag(raw.preColorTransform, d.preColorTransform),
-    classicSampling: flag(raw.classicSampling, d.classicSampling),
     brightness: number(raw.brightness, 0, -100, 100),
     contrast: number(raw.contrast, 0, -100, 100),
     saturation: number(raw.saturation, 0, -100, 100),
@@ -143,7 +139,6 @@ export function describeSettings(s: Settings): [string, string][] {
     ['Pixel blending', MERGERS[s.merger].label],
     ['Spread across palette', onOff(s.recenter)],
     ['Match colors first', onOff(s.preColorTransform)],
-    ['Original app sampling', onOff(s.classicSampling)],
     ['Brightness', signed(s.brightness)],
     ['Contrast', signed(s.contrast)],
     ['Saturation', signed(s.saturation)],

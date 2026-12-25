@@ -1,7 +1,7 @@
 # Future enhancements
 
-None of these is built yet. The first two start from `countParts()` in `src/core/report.ts`, which
-already gives the quantity of each piece width in each color.
+Neither of these is built yet. Both start from `countParts()` in `src/core/report.ts`, which already
+gives the quantity of each piece width in each color.
 
 ## 1. Links to buy the pieces
 
@@ -68,12 +68,3 @@ color, and one file per color or one for everything.
 
 **Done when** the file opens in those slicers without repair warnings, the count per color and size
 matches the parts list, and printed bricks clip together and to real LEGO bricks.
-
-## 3. Correct the redmean formula
-
-`redMean` in `src/core/measures.ts` weights by the image color's red alone. The
-[redmean formula](https://en.wikipedia.org/wiki/Color_difference#sRGB) uses the mean red of both colors.
-The slip comes from `RedMeanColorMeasure` in the Java app and is kept so the two match.
-
-It's the default method, so fixing it changes most pictures, including saved versions. Fix it in both
-projects together, then regenerate `tests/fixtures/java-golden.json`.

@@ -122,7 +122,6 @@ export function Controls({ image, saved, usage, onChange, onSaved, onPalette, on
         <Select label="Pixel blending" options={MERGERS} value={s.merger} onChange={(merger) => onChange({ merger })} />
         <Toggle label="Match colors before blending" hint="Matches every pixel first, then again per brick. Sometimes better, always slower." checked={s.preColorTransform} onChange={(preColorTransform) => onChange({ preColorTransform })} />
         <Toggle label="Spread across the whole palette" hint="More detail, less accurate colors." checked={s.recenter} onChange={(recenter) => onChange({ recenter })} />
-        <Toggle label="Sample like the original app" hint="Matches the Java version exactly, including trimming the right and bottom edges." checked={s.classicSampling} onChange={(classicSampling) => onChange({ classicSampling })} />
       </Section>
 
       <Section title="Photo adjustments" summary={s.greyscale ? 'Grayscale' : undefined}>
