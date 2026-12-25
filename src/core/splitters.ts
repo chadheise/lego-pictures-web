@@ -70,8 +70,8 @@ const staggered: Splitter = (runs, available) => {
 };
 
 /**
- * Running bond: aims every seam at the middle of the brick above. This is what the Java app's
- * unfinished BrickGridSplitter1 describes in its comments.
+ * Running bond: aims every seam at the middle of the brick above, counting the picture's left edge
+ * as a seam. Port of the Java app's BrickGridSplitter1.
  */
 const runningBond: Splitter = (runs, available) => {
   const sizes = descending(available);
@@ -86,7 +86,7 @@ const runningBond: Splitter = (runs, available) => {
         const fits = sizes.filter((s) => s <= room);
         const clear = (s: number) => s === room || !above.has(x + s);
         const width =
-          (y > 0 ? fits.find((s) => clear(s) && above.has(x + s - half)) : undefined) ?? fits.find(clear) ?? fits[0];
+          (y > 0 ? fits.find((s) => clear(s) && (x + s === half || above.has(x + s - half))) : undefined) ?? fits.find(clear) ?? fits[0];
         out.push({ color: run.color, x, width });
         x += width;
       }

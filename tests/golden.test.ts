@@ -7,7 +7,7 @@ import { BUILT_IN_PALETTES } from '../src/core/palettes';
 import { buildBricks } from '../src/core/pipeline';
 import { DEFAULT_SETTINGS, type Settings } from '../src/core/settings';
 
-// Produced by running the unmodified Java algorithm classes on shrine-small.png.
+// Produced by running the Java algorithm classes on shrine-small.png.
 const golden: Record<string, string[]> = JSON.parse(readFileSync('tests/fixtures/java-golden.json', 'utf8'));
 const png = PNG.sync.read(readFileSync('tests/fixtures/shrine-small.png'));
 const image = gridFromRgba(png.data, png.width, png.height);
@@ -42,6 +42,12 @@ const cases: Record<string, Partial<Settings>> = {
   max: { ...lego, measure: 'dominantChannel' },
   max2: { ...lego, measure: 'topTwoChannels' },
   packed: { ...lego, measure: 'packed' },
+  squared: { ...lego, measure: 'squared' },
+  labEuclidean: { ...lego, measure: 'labEuclidean' },
+  labTaxiCab: { ...lego, measure: 'labTaxiCab' },
+  ciede2000: { ...lego, measure: 'ciede2000' },
+  splitter1: { ...shrine, width: 75, splitter: 'runningBond' },
+  simpleSplitter: { ...shrine, width: 75, splitter: 'simple' },
 };
 
 describe('matches the Java app brick for brick', () => {

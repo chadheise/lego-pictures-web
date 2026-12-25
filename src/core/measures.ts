@@ -22,7 +22,11 @@ const hypot = (x: number, y: number, z: number) => Math.sqrt(x * x + y * y + z *
 
 const euclidean: Measure = (c, p) => hypot(red(c) - red(p), green(c) - green(p), blue(c) - blue(p));
 
-/** The Java app's default. It weights by the image color's red only, rather than the pair's mean. */
+/**
+ * The Java app's default. TODO: like the Java version, this weights by the image color's red only,
+ * where the formula uses the mean of both colors. Fix the two together; see
+ * docs/future-enhancements.md.
+ */
 const redMean: Measure = (c, p) => {
   const dr = red(c) - red(p);
   const dg = green(c) - green(p);
@@ -147,11 +151,8 @@ const topTwoChannels: Measure = (c, p) => {
   return Math.SQRT2;
 };
 
-/** The Java version takes the root of a possibly negative sum; absolute differences keep it defined. */
 const squared: Measure = (c, p) =>
-  Math.sqrt(
-    Math.abs(red(c) ** 2 - red(p) ** 2) + Math.abs(green(c) ** 2 - green(p) ** 2) + Math.abs(blue(c) ** 2 - blue(p) ** 2),
-  );
+  hypot(red(c) ** 2 - red(p) ** 2, green(c) ** 2 - green(p) ** 2, blue(c) ** 2 - blue(p) ** 2);
 
 const BOOSTS: (keyof MeasureParams)[] = ['boostRed', 'boostGreen', 'boostBlue'];
 

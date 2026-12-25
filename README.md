@@ -63,12 +63,6 @@ repository's **Settings → Pages → Source** must be set to **GitHub Actions**
 
 - Every pixel counts when blending, and the whole photo is used. The Java app counts each distinct
   color once per brick, and trims the right and bottom edges when the photo doesn't divide evenly.
-- The Lab-based measures use corrected formulas. The Java `RGBToXYZ` returns x in place of z,
-  `XYZToLab` has a mistyped constant, and `CIEDE2000LabColorMeasure` raises chroma to the 14th power
-  where the formula has the 7th.
-- "Squared RGB" uses absolute differences; the Java version can take the square root of a negative number.
-- "Running bond" and "Fewest bricks" implement what `BrickGridSplitter1` and `SimpleBrickGridSplitter`
-  set out to do. As written, those two produce bricks with the wrong widths.
 - When two palette colors are equally close, the first in the palette wins. Java's choice depends on
   hash order.
 
