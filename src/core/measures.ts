@@ -130,10 +130,9 @@ const topTwoChannels: Measure = (c, p) => {
   const r = red(c);
   const g = green(c);
   const b = blue(c);
-  if (r < g && r < b) return Math.hypot(g - green(p), b - blue(p));
-  if (g < r && g < b) return Math.hypot(r - red(p), b - blue(p));
-  if (b < r && b < g) return Math.hypot(r - red(p), g - green(p));
-  return Math.SQRT2;
+  if (r <= g && r <= b) return Math.hypot(g - green(p), b - blue(p));
+  if (g <= b) return Math.hypot(r - red(p), b - blue(p));
+  return Math.hypot(r - red(p), g - green(p));
 };
 
 const squared: Measure = (c, p) =>
