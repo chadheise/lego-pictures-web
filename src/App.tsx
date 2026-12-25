@@ -50,7 +50,11 @@ export function App() {
     setImageError(null);
     try {
       const next = await source();
-      if (request === latest.current) setImage(next);
+      if (request !== latest.current) return URL.revokeObjectURL(next.url);
+      setImage((previous) => {
+        if (previous) URL.revokeObjectURL(previous.url);
+        return next;
+      });
     } catch (e) {
       if (request === latest.current) setImageError((e as Error).message);
     }
