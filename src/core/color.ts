@@ -16,7 +16,7 @@ export function parseHex(text: string): Rgb | null {
   return null;
 }
 
-/** Perceived brightness, 0 to 255. */
+/** Quick estimate of brightness, 0 to 255, for choosing contrasting ink. Use `greyLevel` for pictures. */
 export const luma = (c: Rgb) => 0.2126 * red(c) + 0.7152 * green(c) + 0.0722 * blue(c);
 
 /** Black or white, whichever reads better on top of the color. */
@@ -29,6 +29,15 @@ export interface Lab {
 }
 
 const linear = (v: number) => (v <= 10 ? v / 3294.6 : ((v + 14.025) / 269.025) ** 2.4);
+/**
+ * The gray, 0 to 255, that looks as bright as the color. The weights only hold for linear light, so
+ * this undoes the sRGB gamma curve first and reapplies it after.
+ */
+export function greyLevel(c: Rgb): number {
+  const y = linear(red(c)) * 0.21264934272065283 + linear(green(c)) * 0.7151691357059038 + linear(blue(c)) * 0.07218152157344333;
+  return Math.round(y <= 0.0031306684425006 ? 3294.6 * y : 269.025 * y ** (1 / 2.4) - 14.025);
+}
+
 const labCurve = (v: number) => (v > 216 / 24389 ? Math.cbrt(v) : ((v * 24389) / 27 + 16) / 116);
 
 /** sRGB to CIE L*a*b* with the D65 white point. */

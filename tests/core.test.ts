@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { parseHex, toHex } from '../src/core/color';
+import { greyLevel, parseHex, toHex } from '../src/core/color';
 import { type ColorGrid, gridFromRgba, toRuns } from '../src/core/grid';
 import { instructionsDocument } from '../src/core/documents';
 import { MEASURES, ciede2000, measureInfo, type MeasureId } from '../src/core/measures';
 import { MERGERS } from '../src/core/mergers';
 import { type Palette, activeColors, colorNames, csvCell, medianCut, paletteToCsv, parsePaletteCsv } from '../src/core/palette';
 import { BUILT_IN_PALETTES } from '../src/core/palettes';
-import { buildBricks } from '../src/core/pipeline';
+import { adjuster, buildBricks } from '../src/core/pipeline';
 import { countParts, partsCsv, stripsOf, textReport } from '../src/core/report';
 import { DEFAULT_SETTINGS, type Settings, differences, restoreSettings } from '../src/core/settings';
 import { SPLITTERS, type SplitterId } from '../src/core/splitters';
@@ -149,6 +149,13 @@ describe('pipeline', () => {
     const image: ColorGrid = { width: 61, height: 61, data: new Int32Array(61 * 61).map((_, i) => (i % 61 === 60 ? 0xffffff : 0)) };
     const last = (width: number) => buildBricks(image, { ...base, palette: custom(['Black', 0], ['Dark', 0x101010]), width, merger: 'average' }).rows[0].at(-1)!.color;
     expect(last(7)).toBe(0x101010);
+  });
+
+  it('greyscale keeps the brightness of colors', () => {
+    expect([0xff0000, 0x00ff00, 0x0000ff].map(greyLevel)).toEqual([127, 220, 76]);
+    for (let v = 0; v < 256; v++) expect(greyLevel(v * 0x010101)).toBe(v);
+    const convert = adjuster({ brightness: 0, contrast: 0, saturation: 0, greyscale: true })!;
+    expect(convert(0xff0000)).toBe(0x7f7f7f);
   });
 
   it('greyscale removes color', () => {

@@ -1,4 +1,4 @@
-import { type Rgb, blue, green, red, rgb } from './color';
+import { type Rgb, blue, green, greyLevel, red, rgb } from './color';
 import { type BrickGrid, type ColorGrid, mapColors, toRuns } from './grid';
 import { measureInfo, paletteMatcher, recentered } from './measures';
 import { MERGERS } from './mergers';
@@ -13,7 +13,7 @@ export function adjuster(s: Pick<Settings, 'brightness' | 'contrast' | 'saturati
   const saturation = s.greyscale ? 0 : s.saturation >= 0 ? 1 + s.saturation / 50 : 1 + s.saturation / 100;
   const offset = s.brightness * 1.28;
   return (c) => {
-    const grey = 0.2126 * red(c) + 0.7152 * green(c) + 0.0722 * blue(c);
+    const grey = greyLevel(c);
     const apply = (v: number) => clamp(Math.round((grey + (v - grey) * saturation - 128) * contrast + 128 + offset), 0, 255);
     return rgb(apply(red(c)), apply(green(c)), apply(blue(c)));
   };
