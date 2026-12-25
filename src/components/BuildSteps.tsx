@@ -31,11 +31,11 @@ export function BuildSteps({ built, parts, lineColor }: { built: Built; parts: P
           <div key={strip[0].x} dangerouslySetInnerHTML={{ __html: stripSvg(strip, parts, 20) }} />
         ))}
       </div>
-      <ol className="steps">
+      <ol className="steps" key={`${built.id}-${step}`}>
         {groupRow(row).map((g, i) => {
           const part = parts.byColor.get(g.color)!;
           return (
-            <li key={`${step}-${i}`}>
+            <li key={i}>
               <label>
                 <input type="checkbox" />
                 <i className="swatch" style={{ background: toHex(g.color) }} />
