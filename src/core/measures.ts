@@ -75,24 +75,13 @@ export function ciede2000(x: Lab, y: Lab): number {
   return Math.sqrt((dL / SL) ** 2 + (dC / SC) ** 2 + (dH / SH) ** 2 + RT * (dC / SC) * (dH / SH));
 }
 
+/** Like redmean, but with fixed weights that switch over halfway up the red scale. */
 const weighted: Measure = (c, p) => {
-  const r = red(c) - red(p);
-  const g = green(c) - green(p);
-  const b = blue(c) - blue(p);
-  let rw = 1;
-  let gw = 1;
-  let bw = 1;
-  if (r > g && r > b) {
-    if (g > b) gw = 50;
-    else bw = 50;
-  } else if (g > r && g > b) {
-    if (r > b) rw = 50;
-    else bw = 50;
-  } else if (b > r && b > g) {
-    if (r > g) rw = 50;
-    else gw = 50;
-  }
-  return Math.sqrt(rw * r * r + gw * g * g + bw * b * b);
+  const dr = red(c) - red(p);
+  const dg = green(c) - green(p);
+  const db = blue(c) - blue(p);
+  const dark = red(c) + red(p) < 256;
+  return Math.sqrt((dark ? 2 : 3) * dr * dr + 4 * dg * dg + (dark ? 3 : 2) * db * db);
 };
 
 const boost = (value: number, factor: number) => Math.trunc((255 - value) * factor + value);
@@ -159,7 +148,7 @@ export const MEASURES = {
   labEuclidean: { label: 'Lab distance', hint: 'Straight-line distance in a perceptual color space.', group: 'Perceptual', create: () => labMeasure((x, y) => hypot(x.L - y.L, x.a - y.a, x.b - y.b)) },
   labTaxiCab: { label: 'Lab, lightness first', hint: 'Like Lab distance, but punishes brightness errors more.', group: 'Perceptual', create: () => labMeasure((x, y) => Math.hypot(x.a - y.a, x.b - y.b) + Math.abs(x.L - y.L)) },
   euclidean: { label: 'RGB distance', hint: 'Plain straight-line distance between RGB values.', group: 'Perceptual', create: () => euclidean },
-  weighted: { label: 'Weighted RGB', hint: 'Penalizes whichever channel is off by a middling amount.', group: 'Experimental', create: () => weighted },
+  weighted: { label: 'Weighted RGB', hint: 'RGB distance adjusted for how sensitive eyes are to each channel.', group: 'Perceptual', create: () => weighted },
   squared: { label: 'Squared RGB', hint: 'Compares squared channels, so bright areas matter more.', group: 'Experimental', create: () => squared },
   exploding: { label: 'Boosted channels', hint: 'Brightens each channel before matching. Good for dull photos.', group: 'Experimental', params: BOOSTS, create: explodeAll },
   explodingDominant: { label: 'Boosted dominant hue', hint: 'Brightens only the channels that dominate a color.', group: 'Experimental', params: [...BOOSTS, 'threshold'], create: explodeDominant },
