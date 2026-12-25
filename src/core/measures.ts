@@ -121,8 +121,8 @@ const dominantChannel: Measure = (c, p) => {
   const r = red(c);
   const g = green(c);
   const b = blue(c);
-  if (r > g && r > b) return Math.abs(red(p) - r);
-  if (g > r && g > b) return Math.abs(green(p) - g);
+  if (r >= g && r >= b) return Math.abs(red(p) - r);
+  if (g >= b) return Math.abs(green(p) - g);
   return Math.abs(blue(p) - b);
 };
 
