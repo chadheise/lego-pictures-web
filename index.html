@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Turn any photo into a picture you can build from LEGO bricks, with step-by-step instructions and a parts list. Runs entirely in your browser." />
+    <title>Lego Pictures: turn a photo into bricks</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <script>
+      // Applied before first paint, so the page never flashes the wrong theme.
+      try {
+        const theme = localStorage.getItem('lego-pictures-web:theme');
+        if (theme) document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
