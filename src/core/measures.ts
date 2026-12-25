@@ -102,8 +102,8 @@ const explodeDominant = ({ boostRed, boostGreen, boostBlue, threshold: t }: Meas
   const isGreen = g > r + t && g > b + t;
   const isBlue = b > r + t && b > g + t;
   const single = isRed || isGreen || isBlue;
-  const isYellow = !single && r > b + t && Math.abs(r - g) < t;
-  const isAqua = !single && !isYellow && g > r + t && Math.abs(g - b) < t;
+  const isYellow = !single && r > b + t && Math.abs(r - g) <= t;
+  const isAqua = !single && !isYellow && g > r + t && Math.abs(g - b) <= t;
   return hypot(
     (isRed || isYellow ? boost(r, boostRed) : r) - red(p),
     (isGreen || isYellow || isAqua ? boost(g, boostGreen) : g) - green(p),
